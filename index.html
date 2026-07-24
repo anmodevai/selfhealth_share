@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Shared results · Self Health</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+--sky:#9BDDF2;--sky-tint:#E2F4FB;--teal:#7ED6D9;--teal-tint:#D6F4F5;--slate:#B9CEE0;--slate-tint:#E7EEF5;
+--bg1:#EEF6FA;--bg2:#E2F4FB;--white:#FFFFFF;--sunken:#F4F8FB;--hair:#E1E8EE;
+--ink:#10252A;--ink-soft:#33555F;--muted:#5D7078;--on-brand:#0E3038;--action:#2F6473;--action2:#3E7D8C;
+--bar:#4F8FA1;--green:#2E7D57;--green-tint:#E4F2EC;--green-ink:#226245;--amber:#B7791F;--amber-tint:#FBF0DA;--amber-ink:#8A5E12;--red:#C0392B;--red-tint:#FBE9E7;
+--sh:0 8px 24px rgba(47,100,115,.10),0 1px 2px rgba(47,100,115,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--ink);
+background:linear-gradient(160deg,var(--bg1),var(--bg2));min-height:100vh;-webkit-font-smoothing:antialiased}
+.shell{max-width:520px;margin:0 auto;padding:22px 18px 48px}
+.title{font-size:20px;font-weight:700;letter-spacing:-.4px;margin:0}
+.sub{font-size:12.5px;color:var(--muted);margin:4px 0 18px}
+.card{background:var(--white);border-radius:18px;padding:16px;box-shadow:var(--sh);margin-bottom:14px}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+select,input{width:100%;background:var(--white);border:1.5px solid var(--hair);border-radius:12px;padding:12px 14px;font-size:15px;font-weight:500;color:var(--ink);font-family:inherit;-webkit-appearance:none;appearance:none}
+select:focus,input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(126,214,217,.25)}
+.filters{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.meta{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+.meta-val{font-size:26px;font-weight:800;color:var(--ink)}
+.meta-unit{font-size:15px;font-weight:600;color:var(--muted)}
+.meta-date{font-size:13px;font-weight:500;color:var(--muted)}
+.name{font-size:14px;font-weight:700;margin-bottom:4px}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge.normal{background:var(--green-tint);color:var(--green-ink)}
+.badge.borderline{background:var(--amber-tint);color:var(--amber-ink)}
+.badge.outOfRange{background:var(--red-tint);color:var(--red)}
+.chart{width:100%;height:220px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.legend span{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.note{font-size:13px;color:var(--muted);text-align:center;padding:6px 0}
+.attrib{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+.gate{max-width:360px;margin:10vh auto 0;text-align:center}
+.gate .lock{width:56px;height:56px;border-radius:16px;background:var(--white);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.gate h1{font-size:22px;font-weight:700;margin:0 0 6px}
+.gate p{font-size:14px;color:var(--ink-soft);margin:0 0 18px;line-height:1.5}
+.gate input{text-align:center;font-size:22px;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.btn{height:52px;border:none;border-radius:14px;font-family:inherit;font-weight:600;font-size:15.5px;width:100%;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--action2),var(--action));margin-top:14px}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.6;cursor:default}
+.err{color:var(--red);font-size:13.5px;font-weight:600;margin-top:12px;min-height:18px}
+.state{max-width:360px;margin:14vh auto 0;text-align:center;color:var(--ink-soft)}
+.state h1{font-size:20px;color:var(--ink);margin:0 0 8px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div id="gate" class="gate">
+  <div class="lock">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2F6473" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+  </div>
+  <h1>Shared results</h1>
+  <p>Enter the 6-character code from the person who shared this to view their results. Read-only.</p>
+  <input id="pin" inputmode="latin" autocomplete="off" maxlength="9" placeholder="ABC DEF"/>
+  <button id="unlock" class="btn">View results</button>
+  <div id="err" class="err"></div>
+</div>
+
+<div id="content" class="shell hidden">
+  <h1 class="title">Insights</h1>
+  <div class="sub">Shared securely · read-only</div>
+  <div class="filters">
+    <div class="field"><label>Panel</label><select id="panel"></select></div>
+    <div class="field"><label>Test</label><select id="test"></select></div>
+  </div>
+  <div id="charts"></div>
+  <div class="attrib">Contains content from LOINC® (loinc.org), © Regenstrief Institute, Inc. Units per UCUM (ucum.org).</div>
+</div>
+
+<div id="state" class="state hidden"><h1 id="state-title"></h1><p id="state-body"></p></div>
+
+<script>
+// Browser-side chart geometry for the shared Insights web page — a PLAIN-JS
+// port of src/features/insights/chartGeometry.ts (which is pure, zero-import).
+// Kept byte-behaviour-identical to that file; a parity test
+// (supabase/functions/share/__tests__/geometry.test.ts) asserts computeChart +
+// classifyStatus produce the same output as the app for shared vectors, so the
+// shared page's chart matches AnalyteChart.tsx exactly. When you change the app
+// geometry, mirror it here or the parity test fails.
+//
+// page.ts inlines these function declarations into a classic <script>. It does
+// NOT read this file at runtime — the source is embedded via the generated
+// geometrySource.ts (the Supabase CLI only bundles the static-import graph, so a
+// runtime file read would crash the deployed worker). After editing this file,
+// regenerate:  node scripts/generate-share-geometry.mjs  (a jest guard enforces it).
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function fmtFull(epoch) {
+  const d = new Date(epoch);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`;
+}
+
+function fmtShort(epoch) {
+  const d = new Date(epoch);
+  return `${MONTHS[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`;
+}
+
+function round(n) {
+  return Math.round(n * 1000) / 1000;
+}
+
+function niceNum(range, roundIt) {
+  const exp = Math.floor(Math.log10(range || 1));
+  const frac = (range || 1) / Math.pow(10, exp);
+  let nice;
+  if (roundIt) nice = frac < 1.5 ? 1 : frac < 3 ? 2 : frac < 7 ? 5 : 10;
+  else nice = frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 5 ? 5 : 10;
+  return nice * Math.pow(10, exp);
+}
+
+function niceTicks(min, max, count) {
+  let lo = min;
+  let hi = max;
+  if (lo === hi) {
+    lo -= 1;
+    hi += 1;
+  }
+  const range = niceNum(hi - lo, false);
+  const step = niceNum(range / Math.max(1, count - 1), true) || 1;
+  const niceMin = Math.floor(lo / step) * step;
+  const niceMax = Math.ceil(hi / step) * step;
+  const ticks = [];
+  for (let v = niceMin; v <= niceMax + step * 0.5; v += step) ticks.push(round(v));
+  return { ticks, niceMin, niceMax };
+}
+
+const DEFAULT_PADDING = { top: 16, right: 16, bottom: 28, left: 40 };
+const MAX_BAR_W = 40;
+
+function computeMargin(refLow, refHigh) {
+  if (refLow !== null && refHigh !== null) {
+    const span = refHigh - refLow;
+    return (span > 0 ? span : Math.abs(refHigh) || 1) * 0.5;
+  }
+  const bound = refHigh ?? refLow ?? 0;
+  return (Math.abs(bound) || 1) * 0.5;
+}
+
+function classifyStatus(value, refLow, refHigh) {
+  if (refLow === null && refHigh === null) return null;
+  const margin = computeMargin(refLow, refHigh);
+  if (refHigh !== null && value > refHigh + margin) return 'outOfRange';
+  if (refLow !== null && value < refLow - margin) return 'outOfRange';
+  if (refHigh !== null && value > refHigh) return 'borderline';
+  if (refLow !== null && value < refLow) return 'borderline';
+  return 'normal';
+}
+
+function buildZones(refLow, refHigh, niceMin, niceMax, sy, plotLeft, plotWidth) {
+  if (refLow === null && refHigh === null) return [];
+  const margin = computeMargin(refLow, refHigh);
+  const segs = [];
+  if (refHigh !== null) {
+    segs.push({ kind: 'outOfRange', lo: refHigh + margin, hi: niceMax });
+    segs.push({ kind: 'borderline', lo: refHigh, hi: refHigh + margin });
+  }
+  segs.push({ kind: 'normal', lo: refLow ?? niceMin, hi: refHigh ?? niceMax });
+  if (refLow !== null) {
+    segs.push({ kind: 'borderline', lo: refLow - margin, hi: refLow });
+    segs.push({ kind: 'outOfRange', lo: niceMin, hi: refLow - margin });
+  }
+  const zones = [];
+  for (const s of segs) {
+    const lo = Math.max(niceMin, Math.min(niceMax, s.lo));
+    const hi = Math.max(niceMin, Math.min(niceMax, s.hi));
+    if (hi <= lo) continue;
+    const y = sy(hi);
+    zones.push({ kind: s.kind, x: plotLeft, y: round(y), width: plotWidth, height: round(sy(lo) - y) });
+  }
+  return zones;
+}
+
+function formatTick(v) {
+  if (Number.isInteger(v)) return String(v);
+  return String(round(v));
+}
+
+function pickXLabels(points, left, right) {
+  if (points.length === 0) return [];
+  if (points.length === 1) {
+    const p = points[0];
+    return p ? [{ x: p.x, label: fmtShort(p.epoch) }] : [];
+  }
+  const idxs = new Set([0, points.length - 1]);
+  const interior = Math.min(2, points.length - 2);
+  for (let k = 1; k <= interior; k++) {
+    idxs.add(Math.round((k * (points.length - 1)) / (interior + 1)));
+  }
+  const minGap = (right - left) / 6;
+  const chosen = Array.from(idxs).sort((a, b) => a - b);
+  const out = [];
+  for (const i of chosen) {
+    const p = points[i];
+    if (!p) continue;
+    const last = out[out.length - 1];
+    if (last && Math.abs(p.x - last.x) < minGap) continue;
+    out.push({ x: p.x, label: fmtShort(p.epoch) });
+  }
+  return out;
+}
+
+function computeChart(data, opts) {
+  const pad = { ...DEFAULT_PADDING, ...(opts.padding || {}) };
+  const plot = {
+    left: pad.left,
+    right: opts.width - pad.right,
+    top: pad.top,
+    bottom: opts.height - pad.bottom,
+  };
+
+  const sorted = [...data].sort((a, b) => a.epoch - b.epoch);
+
+  const values = sorted.map((d) => d.value);
+  const margin = computeMargin(opts.refLow, opts.refHigh);
+  const candidates = [...values];
+  if (opts.refLow !== null) candidates.push(opts.refLow, opts.refLow - margin);
+  if (opts.refHigh !== null) candidates.push(opts.refHigh, opts.refHigh + margin);
+  const yCandLow = candidates.length > 0 ? Math.min(...candidates) : 0;
+  const yCandHigh = candidates.length > 0 ? Math.max(...candidates) : 1;
+  const spread = yCandHigh - yCandLow || Math.abs(yCandHigh) || 1;
+  const { ticks, niceMin, niceMax } = niceTicks(yCandLow - spread * 0.08, yCandHigh + spread * 0.08, 4);
+
+  const sy = (v) => plot.bottom - ((v - niceMin) / (niceMax - niceMin || 1)) * (plot.bottom - plot.top);
+
+  const n = Math.max(1, sorted.length);
+  const bandWidth = (plot.right - plot.left) / n;
+  const barW = Math.min(bandWidth * 0.6, MAX_BAR_W);
+  const baselineY = plot.bottom;
+
+  const points = [];
+  const bars = [];
+  sorted.forEach((d, i) => {
+    const cx = plot.left + (i + 0.5) * bandWidth;
+    const top = sy(d.value);
+    points.push({
+      x: round(cx),
+      y: round(top),
+      value: d.value,
+      qualifier: d.qualifier ?? null,
+      display: d.display ?? formatTick(d.value),
+      epoch: d.epoch,
+      dateLabel: fmtFull(d.epoch),
+      status: classifyStatus(d.value, opts.refLow, opts.refHigh),
+    });
+    bars.push({ x: round(cx - barW / 2), y: round(top), width: round(barW), height: round(baselineY - top) });
+  });
+
+  const zones = buildZones(opts.refLow, opts.refHigh, niceMin, niceMax, sy, plot.left, plot.right - plot.left);
+
+  const yTicks = ticks
+    .filter((t) => t >= niceMin - 1e-9 && t <= niceMax + 1e-9)
+    .map((t) => ({ y: round(sy(t)), label: formatTick(t) }));
+
+  return {
+    width: opts.width,
+    height: opts.height,
+    plot,
+    points,
+    bars,
+    baselineY,
+    zones,
+    yTicks,
+    xLabels: pickXLabels(points, plot.left, plot.right),
+  };
+}
+
+
+
+var TOKEN = new URLSearchParams(location.search).get('t') || '';
+var API_URL = "https://filjmenhdmaviiuworir.supabase.co/functions/v1/share";
+var SNAP = null, panelKey = null, analyteKey = null;
+var ALL = '__all__', NONE = '__none__';
+var ZONE = { normal:'#E4F2EC', borderline:'#FBF0DA', outOfRange:'#FBE9E7' };
+var BAR = '#4F8FA1', HAIR = '#E1E8EE', MUTED = '#5D7078', INK = '#10252A', WHITE = '#FFFFFF';
+
+function showState(title, body){
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('content').classList.add('hidden');
+  var s = document.getElementById('state'); s.classList.remove('hidden');
+  document.getElementById('state-title').textContent = title;
+  document.getElementById('state-body').textContent = body;
+}
+
+document.getElementById('unlock').addEventListener('click', unlock);
+document.getElementById('pin').addEventListener('keydown', function(e){ if(e.key==='Enter') unlock(); });
+
+function unlock(){
+  var raw = document.getElementById('pin').value || '';
+  var pin = raw.toUpperCase().replace(/[^0-9A-Z]/g,'');
+  var btn = document.getElementById('unlock'), err = document.getElementById('err');
+  if(!TOKEN){ err.textContent = 'This link is invalid.'; return; }
+  if(pin.length < 6){ err.textContent = 'Enter the full 6-character code.'; return; }
+  btn.disabled = true; err.textContent = '';
+  fetch(API_URL, {
+    method:'POST', headers:{'content-type':'application/json'},
+    body: JSON.stringify({ token: TOKEN, pin: pin })
+  }).then(function(r){ return r.json().then(function(j){ return { ok:r.ok, j:j }; }); })
+    .then(function(res){
+      btn.disabled = false;
+      if(res.ok && res.j.snapshot){ SNAP = res.j.snapshot; showContent(); return; }
+      var e = (res.j && res.j.error) || 'invalid_pin';
+      if(e==='expired') return showState('Link expired', 'This share has expired. Ask for a new link.');
+      if(e==='revoked') return showState('Access revoked', 'The person who shared this has stopped sharing.');
+      if(e==='locked') return showState('Too many attempts', 'This link is locked. Ask for a new one.');
+      if(e==='not_found') return showState('Link not found', 'This link is invalid or has already expired.');
+      err.textContent = 'Incorrect code. Please try again.';
+    })
+    .catch(function(){ btn.disabled = false; err.textContent = 'Something went wrong. Please try again.'; });
+}
+
+function showContent(){
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('content').classList.remove('hidden');
+  buildPanels();
+  render();
+}
+
+function groupByPanel(analytes){
+  var map = {}, order = [];
+  analytes.forEach(function(a){
+    var key = a.panel_name || NONE, label = a.panel_name || 'Other results';
+    if(!map[key]){ map[key] = { key:key, label:label, analytes:[] }; order.push(key); }
+    map[key].analytes.push(a);
+  });
+  return order.map(function(k){ return map[k]; });
+}
+
+function buildPanels(){
+  var panels = groupByPanel(SNAP.analytes);
+  var panelSel = document.getElementById('panel');
+  panelSel.innerHTML = '';
+  panels.forEach(function(p){ var o=document.createElement('option'); o.value=p.key; o.textContent=p.label; panelSel.appendChild(o); });
+  panelKey = panels.length ? panels[0].key : null;
+  panelSel.value = panelKey;
+  panelSel.onchange = function(){ panelKey = panelSel.value; analyteKey = null; buildTests(); render(); };
+  buildTests();
+}
+
+function activePanel(){
+  var panels = groupByPanel(SNAP.analytes);
+  for(var i=0;i<panels.length;i++){ if(panels[i].key===panelKey) return panels[i]; }
+  return panels[0] || { analytes:[] };
+}
+
+function buildTests(){
+  var testSel = document.getElementById('test');
+  var options = activePanel().analytes;
+  testSel.innerHTML = '';
+  var all = document.createElement('option'); all.value = ALL; all.textContent = 'All tests'; testSel.appendChild(all);
+  options.forEach(function(a){ var o=document.createElement('option'); o.value=a.analyte_key; o.textContent=a.analyte_label; testSel.appendChild(o); });
+  if(!analyteKey || (analyteKey!==ALL && !options.some(function(a){return a.analyte_key===analyteKey;}))){
+    analyteKey = options.length ? options[0].analyte_key : ALL;
+  }
+  testSel.value = analyteKey;
+  testSel.onchange = function(){ analyteKey = testSel.value; render(); };
+}
+
+function render(){
+  var host = document.getElementById('charts'); host.innerHTML = '';
+  var list = analyteKey===ALL ? activePanel().analytes.map(function(a){return a.analyte_key;}) : [analyteKey];
+  list.forEach(function(key){
+    var a = SNAP.analytes.filter(function(x){return x.analyte_key===key;})[0];
+    if(a) host.appendChild(card(a, analyteKey===ALL));
+  });
+}
+
+function fmtDate(iso){
+  var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var d=new Date(iso+'T00:00:00Z');
+  return d.getUTCDate()+' '+m[d.getUTCMonth()]+' '+d.getUTCFullYear();
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function fmtQual(text, q){ return (q?q+' ':'')+text; }
+
+function card(a, showLabel){
+  var tl = (SNAP.timelines[a.analyte_key]||[]).slice();
+  var el = document.createElement('div'); el.className='card';
+  if(!tl.length){ el.innerHTML = '<div class="note">No numeric results for this test.</div>'; return el; }
+  var latest = tl[tl.length-1];
+  var refLow = latest.ref_low==null?null:latest.ref_low, refHigh = latest.ref_high==null?null:latest.ref_high;
+  var status = classifyStatus(latest.value_num, refLow, refHigh);
+  var unit = latest.unit_raw || '';
+  var html = '';
+  if(showLabel) html += '<div class="name">'+esc(a.analyte_label)+'</div>';
+  html += '<div class="meta"><div><span class="meta-val">'+esc(fmtQual(latest.value_text||String(latest.value_num), latest.qualifier))+'</span>'
+        + (unit?' <span class="meta-unit">'+esc(unit)+'</span>':'')
+        + '<div class="meta-date">Latest · '+esc(fmtDate(latest.performed_at))+'</div></div>';
+  if(status) html += '<div class="badge '+status+'">'+(status==='normal'?'Normal':status==='borderline'?'Borderline':'Out of range')+'</div>';
+  html += '</div>';
+  el.innerHTML = html;
+  el.appendChild(chartSvg(tl, refLow, refHigh, unit));
+  var legend = document.createElement('div'); legend.className='legend';
+  legend.innerHTML = '<span><i style="background:'+ZONE.normal+'"></i>Normal</span>'
+    + '<span><i style="background:'+ZONE.borderline+'"></i>Borderline</span>'
+    + '<span><i style="background:'+ZONE.outOfRange+'"></i>Out of range</span>'
+    + '<span><i style="background:'+BAR+'"></i>Your readings</span>';
+  el.appendChild(legend);
+  if(tl.length===1){ var n=document.createElement('div'); n.className='note'; n.textContent='Only one result so far — add more to see a trend.'; el.appendChild(n); }
+  return el;
+}
+
+function svgEl(name, attrs){ var e=document.createElementNS('http://www.w3.org/2000/svg',name); for(var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+function barPath(x,y,w,h){ var r=Math.max(0,Math.min(4,w/2,h)); return 'M '+x+' '+(y+h)+' L '+x+' '+(y+r)+' Q '+x+' '+y+' '+(x+r)+' '+y+' L '+(x+w-r)+' '+y+' Q '+(x+w)+' '+y+' '+(x+w)+' '+(y+r)+' L '+(x+w)+' '+(y+h)+' Z'; }
+
+function chartSvg(tl, refLow, refHigh, unit){
+  var width = Math.max(260, (document.getElementById('charts').clientWidth||320) - 32), height = 220;
+  var data = tl.map(function(p){ return { epoch: Date.parse(p.performed_at), value: p.value_num, qualifier: p.qualifier, display: p.value_text }; });
+  var m = computeChart(data, { width: width, height: height, refLow: refLow, refHigh: refHigh });
+  var svg = svgEl('svg', { class:'chart', width:width, height:height, viewBox:'0 0 '+width+' '+height });
+  m.zones.forEach(function(z){ svg.appendChild(svgEl('rect', { x:z.x, y:z.y, width:z.width, height:z.height, fill:ZONE[z.kind] })); });
+  m.yTicks.forEach(function(t){
+    svg.appendChild(svgEl('line', { x1:m.plot.left, y1:t.y, x2:m.plot.right, y2:t.y, stroke:HAIR, 'stroke-width':1 }));
+    var tx=svgEl('text',{ x:m.plot.left-6, y:t.y+4, 'font-size':10, fill:MUTED, 'text-anchor':'end', 'font-family':'Inter,sans-serif' }); tx.textContent=t.label; svg.appendChild(tx);
+  });
+  m.xLabels.forEach(function(l){ var tx=svgEl('text',{ x:l.x, y:height-8, 'font-size':10, fill:MUTED, 'text-anchor':'middle', 'font-family':'Inter,sans-serif' }); tx.textContent=l.label; svg.appendChild(tx); });
+  m.bars.forEach(function(b){ svg.appendChild(svgEl('path', { d:barPath(b.x,b.y,b.width,b.height), fill:BAR })); });
+  return svg;
+}
+
+// Auto-focus the PIN field on load.
+document.getElementById('pin').focus();
+</script>
+</body>
+</html>
